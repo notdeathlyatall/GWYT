@@ -156,6 +156,12 @@ packaged 21 files
 
 Load `dist/gwyt-v1.0.0/` (or `extension/`) in the browser; nothing is minified, bundled or transpiled, so the shipped code is the source you read.
 
+### Releases
+
+`.github/workflows/release.yml` runs on every push to `main`: it validates, tests, builds the zip, and publishes a GitHub Release tagged `v<manifest version>` the first time that version appears. Bumping `version` in `extension/manifest.json` and `package.json` is all a release needs; the job is idempotent because it skips publishing once the tag exists.
+
+The published `gwyt-v1.0.0.zip` was verified byte-identical to the local deterministic build (`sha256 e4d91b4a…`).
+
 ---
 
 ## Test
