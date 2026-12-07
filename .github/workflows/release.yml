@@ -1,0 +1,85 @@
+name: Release
+
+# Builds, validates and publishes a GitHub release for the version in
+# extension/manifest.json. The release is created with a v<version> tag, so the
+# job is idempotent: once the tag exists, later pushes only run the checks.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build, verify and publish
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Validate, test and build
+        run: npm run check
+
+      - name: Read extension version
+        id: version
+        run: |
+          version=$(node -p 'require("./extension/manifest.json").version')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Check whether the release tag already exists
+        id: tag
+        run: |
+          if git rev-parse -q --verify "refs/tags/v${{ steps.version.outputs.version }}" > /dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build extension package
+        if: steps.tag.outputs.exists == 'false'
+        run: npm run build
+
+      - name: Publish release
+        if: steps.tag.outputs.exists == 'false'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.version }}
+          name: GWYT v${{ steps.version.outputs.version }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          body: |
+            **GWYT (GIF Web YouTube) v${{ steps.version.outputs.version }}**
+
+            A Chromium extension that adds compatible GIF-comment tooling to desktop YouTube
+            without faking a submission path.
+
+            - Detects the comment section (open / close / SPA navigation) with observers only
+            - Reports whether the current interface can really submit a GIF comment
+            - Counts, jumps between and filters GIF comments already on the page
+            - No network requests, no telemetry, `storage` permission only
+
+            **Known limit:** YouTube enables GIF comments in its mobile apps and rejects GIF
+            attachments sent from youtube.com (since 14 Oct 2026), so desktop posting is not
+            implemented. The popup explains this instead of showing a dead button.
+
+            Install: download the zip below, unpack it, then open
+            `chrome://extensions` -> Developer mode -> Load unpacked -> select the unpacked folder.
+          files: dist/gwyt-v${{ steps.version.outputs.version }}.zip

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GWYT</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="app" id="app" data-state="loading">
+      <header class="head">
+        <div class="brand">
+          <span class="brand__mark" aria-hidden="true">G</span>
+          <span class="brand__text">
+            <span class="brand__name">GWYT</span>
+            <span class="brand__sub">GIF Web YouTube</span>
+          </span>
+        </div>
+        <span class="chip" id="version">v1.0.0</span>
+      </header>
+
+      <div class="toggle-row">
+        <span class="toggle-row__text">
+          <span class="toggle-row__label">Extension</span>
+          <span class="toggle-row__hint" id="toggle-hint">Checking…</span>
+        </span>
+        <button
+          class="switch"
+          id="enable-switch"
+          type="button"
+          role="switch"
+          aria-checked="true"
+          aria-label="Enable GWYT"
+        >
+          <span class="switch__thumb" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <section class="card card--status">
+        <div class="card__head">
+          <h2 class="card__title">Compatibility</h2>
+          <span class="badge" id="verdict-badge" data-tone="neutral">Checking</span>
+        </div>
+        <p class="card__body" id="verdict-text">Reading the active tab…</p>
+      </section>
+
+      <section class="card">
+        <h2 class="card__title">This page</h2>
+        <div class="rows" id="page-rows"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="card__title">Checks</h2>
+        <ul class="checks" id="checks"></ul>
+      </section>
+
+      <details class="diag" id="diag">
+        <summary class="diag__summary">Diagnostics</summary>
+        <pre class="diag__pre" id="diag-pre">—</pre>
+        <div class="diag__actions">
+          <button type="button" class="btn" id="copy-diag">Copy diagnostics</button>
+          <span class="diag__note" id="copy-note" role="status" aria-live="polite"></span>
+        </div>
+        <ul class="errors" id="errors"></ul>
+      </details>
+
+      <footer class="foot">
+        <p class="foot__privacy">
+          No analytics, no telemetry, no remote code. GWYT reads only the YouTube page you have
+          open, and stores three local settings.
+        </p>
+        <p class="foot__meta">Manifest V3 · Chromium 111+</p>
+      </footer>
+    </main>
+
+    <script src="../shared/config.js"></script>
+    <script src="../shared/settings.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
