@@ -135,7 +135,7 @@ Full statement: [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## Build (reproducible)
 
-Requirements: Node.js ≥ 20. No network access needed.
+Requirements: Node.js 22.22.2+ or 24.15+ (only because the test runner uses jsdom 31; the shipped extension itself has no runtime dependencies). No network access needed.
 
 ```bash
 npm ci                 # dev dependency: jsdom (tests only; the shipped extension has zero deps)

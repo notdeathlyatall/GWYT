@@ -26,10 +26,11 @@ jobs:
         with:
           fetch-depth: 0
 
+      # jsdom 31 (test-only dependency) requires Node 22.22.2+ / 24.15+.
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
 
       - name: Install
